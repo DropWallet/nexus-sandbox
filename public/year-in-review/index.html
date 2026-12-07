@@ -83,6 +83,9 @@
   --hw-hi:#3b3733; --hw:#24211e; --hw-border:#121212; --hw-lip:#0c0b0a; --hw-shine:rgba(255,255,255,.1);
   --knob:#8a847c; --knob-ink:#332f2c;
   --led-off:#2a3a2f; --stand:#1c1a17; --help:#6f6a63;
+  --plastic-lit:rgba(255,255,255,.025); --plastic-glint:rgba(255,255,255,.04); --plastic-dark:rgba(0,0,0,.3); --grain-blend:overlay; --grain-alpha:.28;
+  --floor-back:#120e0b; --floor-front:#0a0807; --floor-pool:rgba(255,150,60,0);
+  --stand-shade:rgba(0,0,0,.7); --contact:rgba(0,0,0,.55); --contact-line:rgba(0,0,0,.7); --cast:rgba(0,0,0,.75); --spill:rgba(255,150,60,.1); --glare:rgba(255,235,210,.05);
 }
 [data-theme="light"]{
   color-scheme:light;
@@ -94,6 +97,9 @@
   --hw-hi:#f4efe6; --hw:#e3dcd0; --hw-border:#8d867a; --hw-lip:#9c9486; --hw-shine:rgba(255,255,255,.8);
   --knob:#faf7f2; --knob-ink:#3a342c;
   --led-off:#8f9788; --stand:#a79e90; --help:#6d675e;
+  --plastic-lit:rgba(255,255,255,.1); --plastic-glint:rgba(255,255,255,.38); --plastic-dark:rgba(90,70,40,.14); --grain-blend:multiply; --grain-alpha:.16;
+  --floor-back:#d3cdc1; --floor-front:#bdb5a6; --floor-pool:rgba(255,252,244,.6);
+  --stand-shade:rgba(60,45,22,.5); --contact:rgba(60,45,22,.26); --contact-line:rgba(50,36,18,.42); --cast:rgba(60,45,25,.4); --spill:rgba(255,160,80,.08); --glare:rgba(255,255,255,.07);
 }
 html{
   transition:
@@ -106,20 +112,29 @@ html{
     --knob var(--theme-ms) ease, --knob-ink var(--theme-ms) ease,
     --led-off var(--theme-ms) ease, --stand var(--theme-ms) ease, --help var(--theme-ms) ease;
 }
-html,body{height:100%}
-body{margin:0;background:var(--room);color:var(--help);font-family:var(--hw-font);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-4);overflow:auto;min-height:100dvh;
+/* The floor extends past the window, so the page scrolls on <html> and <body> clips. */
+html{overflow:auto}
+body{margin:0;background:var(--room);color:var(--help);font-family:var(--hw-font);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-4);overflow:clip;min-height:100dvh;
   padding-block:var(--space-4);padding-left:max(var(--space-4), env(safe-area-inset-left, 0px));padding-right:max(var(--space-4), env(safe-area-inset-right, 0px));box-sizing:border-box;
-  background-image:radial-gradient(60% 45% at 50% 42%, var(--room-glow), transparent 70%),radial-gradient(40% 12% at 50% 96%, var(--room-floor), transparent 70%)}
+  background-image:radial-gradient(60% 45% at 50% 42%, var(--room-glow), transparent 70%),linear-gradient(to bottom, rgba(0,0,0,.05), transparent 45%)}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--cyan);outline-offset:var(--space-1)}
 
 /* Monitor */
-.monitor{width:min(1060px, 100%, max(320px, calc((100dvh - 250px) * 1.333 + 72px)));display:flex;flex-direction:column;align-items:center}
-.bezel{width:100%;box-sizing:border-box;padding:4% 4.2% 0;border-radius:26px 26px 18px 18px;background:linear-gradient(180deg,var(--plastic-hi),var(--plastic) 18%,var(--plastic-lo));
-  box-shadow:inset 0 2px 0 var(--plastic-edge),inset 0 -6px 12px var(--plastic-shade),0 30px 80px var(--plastic-shadow),0 0 120px var(--bezel-glow)}
+/* 36px is the extra height the stand adds below the shell. */
+.monitor{position:relative;width:min(1060px, 100%, max(320px, calc((100dvh - 286px) * 1.333 + 72px)));display:flex;flex-direction:column;align-items:center}
+.bezel{position:relative;isolation:isolate;width:100%;box-sizing:border-box;padding:4% 4.2% 0;border-radius:26px 26px 18px 18px;
+  background:linear-gradient(90deg, var(--plastic-lit), transparent 30%, transparent 75%, var(--plastic-dark)),linear-gradient(180deg,var(--plastic-hi),var(--plastic) 18%,var(--plastic-lo));
+  box-shadow:inset 0 2px 0 var(--plastic-edge),inset 1px 0 0 var(--plastic-glint),inset -1px 0 0 var(--plastic-shade),inset 0 -6px 12px var(--plastic-shade),0 -1px 0 var(--plastic-shade),0 0 120px var(--bezel-glow)}
+/* Moulded plastic speckle, under the bezel's contents. */
+.bezel::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:var(--grain-alpha);mix-blend-mode:var(--grain-blend);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .recess{border-radius:22px;padding:var(--space-3);background:var(--recess);box-shadow:inset 0 var(--space-1) 14px var(--recess-shadow),inset 0 -2px 0 var(--plastic-edge)}
 .screen{position:relative;aspect-ratio:4/3;border-radius:6% / 8%;overflow:hidden;background:radial-gradient(ellipse at 50% 45%, #1a120b, var(--glass) 75%);container-type:size;box-shadow:inset 0 0 60px rgba(0,0,0,.9)}
-.content{position:absolute;inset:0;padding:6.5% 7%;box-sizing:border-box;font-family:var(--ui);font-weight:400;font-size:clamp(12px, 1.95cqh, 16px);line-height:1.15;color:var(--ink);display:flex;flex-direction:column;text-shadow:none}
+/* A window reflected on the curved glass, top left, on the same side as the key light. */
+.screen::after{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;
+  background:radial-gradient(38% 20% at 24% 13%, var(--glare), transparent 72%),radial-gradient(120% 90% at 30% 0%, var(--glare), transparent 55%)}
+.content{position:absolute;inset:0;padding:6.5% 7%;box-sizing:border-box;font-family:var(--ui);font-weight:400;font-size:clamp(12px, 1.95cqh, 16px);line-height:1.2;color:var(--ink);display:flex;flex-direction:column;text-shadow:none}
 .content.poweron{animation:poweron .9s cubic-bezier(.2,.8,.2,1) both}
 @keyframes poweron{0%{transform:scale(.4,.004);filter:brightness(6)}35%{transform:scale(1,.006);filter:brightness(4)}100%{transform:none;filter:none}}
 .content.poweroff{animation:poweroff .7s ease-in forwards}
@@ -137,7 +152,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 canvas.static{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:4;opacity:.9}
 
 /* On-screen display */
-.osd{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:1.5cqh;flex:none;font-size:1.95cqh;line-height:1.15;letter-spacing:.02em}
+.osd{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:1.5cqh;flex:none;font-size:1.95cqh;line-height:1.2;letter-spacing:.02em}
 .content.is-title .osd{display:none}
 .osd .ch{color:var(--cyan);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qprog{display:flex;align-items:center;gap:2.4cqh;justify-self:center;white-space:nowrap}
@@ -149,6 +164,7 @@ canvas.static{position:absolute;inset:0;width:100%;height:100%;image-rendering:p
 .mini.miss,.flyer.miss,.hand img.miss{filter:grayscale(1) brightness(.42)}
 .hero.miss .face,.hero.miss .edge{filter:grayscale(1) brightness(.7);opacity:.4}
 .content.is-results .deck{visibility:hidden}
+.content.is-results .osd{display:none}
 .flyer{position:absolute;z-index:3;object-fit:fill;image-rendering:pixelated;pointer-events:none;transition:left .55s cubic-bezier(.2,.7,.2,1),top .55s cubic-bezier(.2,.7,.2,1),width .55s cubic-bezier(.2,.7,.2,1),height .55s cubic-bezier(.2,.7,.2,1)}
 .stage{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none;padding-block:1.5cqh}
 .stage::-webkit-scrollbar{display:none}
@@ -177,7 +193,7 @@ canvas.static{position:absolute;inset:0;width:100%;height:100%;image-rendering:p
 .title .brand{font-weight:700;font-size:2.7cqh;line-height:1.45;letter-spacing:.1em;color:var(--orange)}
 .title h1{font-weight:600;font-size:16.8cqh;line-height:1;margin:0}
 .title h2{font-weight:700;font-size:3.9cqh;line-height:1.45;letter-spacing:.03em;color:var(--cyan);margin:0}
-.title p{margin:0;font-size:3.75cqh;line-height:1.15;width:min(100%,40ch);max-width:100%}
+.title p{margin:0;font-size:3.75cqh;line-height:1.2;width:min(100%,40ch);max-width:100%}
 .start{font-weight:700;font-size:2.7cqh;line-height:1.45;letter-spacing:.1em;color:var(--orange);background:none;border:2px solid var(--orange);padding:.6cqh 1.7cqh;margin:0}
 .start:hover{background:var(--orange);color:#1a1008}
 /* Question */
@@ -185,9 +201,9 @@ canvas.static{position:absolute;inset:0;width:100%;height:100%;image-rendering:p
 .qbg::after{content:"";position:absolute;left:0;right:0;top:0;height:111.8%;background:linear-gradient(to bottom, rgba(9,6,4,.6), var(--glass))}
 .q{display:grid;gap:4.8cqh;justify-items:start}
 .q-head{display:grid;gap:1.8cqh}
-.q h2{font-weight:400;font-size:4.8cqh;line-height:1.15;margin:0}
+.q h2{font-weight:400;font-size:4.8cqh;line-height:1.2;margin:0}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.65cqh;width:100%}
-.opt{display:grid;grid-template-columns:5.1cqh 1fr;align-items:center;gap:2.1cqh;min-height:9cqh;text-align:left;background:none;border:3px solid rgba(94,234,212,.5);padding:1.5cqh 2cqh;font-weight:600;font-size:3cqh;line-height:1.15;letter-spacing:.02em;color:var(--cyan);text-transform:uppercase}
+.opt{display:grid;grid-template-columns:5.1cqh 1fr;align-items:center;gap:2.1cqh;min-height:9cqh;text-align:left;background:none;border:3px solid rgba(94,234,212,.5);padding:1.5cqh 2cqh;font-weight:600;font-size:3cqh;line-height:1.2;letter-spacing:.02em;color:var(--cyan);text-transform:uppercase}
 .opt .k{font-weight:600;font-size:2.4cqh;width:5.1cqh;height:5.1cqh;display:grid;place-items:center;border:none;background:rgba(94,234,212,.3);color:var(--cyan)}
 .opt:hover:not(:disabled),.opt:focus-visible:not(:disabled){background:rgba(94,234,212,.3);border-color:var(--cyan)}
 .opt:hover:not(:disabled) .k,.opt:focus-visible:not(:disabled) .k{background:var(--cyan);color:var(--glass)}
@@ -212,9 +228,12 @@ canvas.static{position:absolute;inset:0;width:100%;height:100%;image-rendering:p
 .figure{display:grid;gap:.3cqh;min-width:0}
 .big{font-size:16.8cqh;line-height:1}
 .unit{font-weight:700;font-size:3.9cqh;line-height:1.45;letter-spacing:.03em;color:var(--cyan);margin:0;text-transform:uppercase;white-space:nowrap}
-.rv-line{font-size:2.7cqh;line-height:1.15;margin:0;max-width:36ch}
+.rv-line{font-size:2.7cqh;line-height:1.2;margin:0;max-width:36ch}
 .gfx{border:2px solid var(--cyan);padding:2.1cqh;display:grid;gap:2.4cqh;min-width:0}
-.legend{font-size:1.95cqh;line-height:1.15;color:var(--cyan);opacity:.5;display:flex;justify-content:space-between;gap:1.5cqh}
+.legend{font-size:1.95cqh;line-height:1.2;color:var(--cyan);opacity:.5;display:flex;justify-content:space-between;gap:1.5cqh}
+.legend span:last-child:not(:first-child){white-space:nowrap;text-align:right}
+.stage :is(h2,p,.rv-line,.like,.res-line,.legend span){text-wrap:pretty}
+.stage .q h2{text-wrap:balance}
 
 /* Infographic: unit grid */
 .units{display:grid;gap:.22em}
@@ -234,7 +253,7 @@ canvas.static{position:absolute;inset:0;width:100%;height:100%;image-rendering:p
 .bars .b.hi span{opacity:1}
 .blabels{display:grid;gap:.3em;text-align:center;font-size:.85em;color:var(--cyan);opacity:.7}
 /* Infographic: coin stacks */
-.stacks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8em;align-items:end;height:8em;border-bottom:2px solid rgba(94,234,212,.45)}
+.stacks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8em;align-items:end;height:8.5em;border-bottom:2px solid rgba(94,234,212,.45)}
 .stack{display:flex;flex-direction:column-reverse;align-items:center;gap:.12em}
 .stack i{display:block;width:70%;height:.5em;background:var(--cyan);box-shadow:inset 0 -.12em 0 rgba(0,0,0,.35);opacity:0;transform:translateY(-1.5em);transition:opacity .2s, transform .25s steps(3)}
 .stack i.on{opacity:1;transform:none}
@@ -248,7 +267,7 @@ canvas.static{position:absolute;inset:0;width:100%;height:100%;image-rendering:p
 .tl .mo.jan{left:0}
 .tl .mo.dec{right:0}
 .tl-key{display:grid;grid-template-columns:1fr 1fr;gap:.4em .9em}
-.tl-key span{display:flex;align-items:center;gap:.45em;font-size:.8em;line-height:1.15;color:var(--ink)}
+.tl-key span{display:flex;align-items:center;gap:.45em;font-size:.8em;line-height:1.2;color:var(--ink)}
 .tl-key i{width:.55em;height:.55em;transform:rotate(45deg);flex:none}
 /* Infographic: ticker */
 .ticker{display:grid;gap:.4em;text-align:center}
@@ -282,13 +301,33 @@ canvas.static{position:absolute;inset:0;width:100%;height:100%;image-rendering:p
 @keyframes yspin{to{transform:rotateY(360deg)}}
 .like{margin:0;font-size:2.7cqh;line-height:1.35;text-align:center;max-width:34ch}
 .like b{color:var(--cyan);font-weight:700}
+.like-tick{font-variant-numeric:tabular-nums}
 
 /* Results */
-.res{display:grid;justify-items:center;gap:2.4cqh;text-align:center}
-.res .rank{font-weight:600;font-size:4.8cqh;line-height:1.15}
-.hand{display:flex;flex-wrap:wrap;gap:1cqh;justify-content:center}
-.hand img{height:12cqh;width:auto;image-rendering:pixelated;display:block}
+.stage > .res{flex:1 0 auto;margin-block:0}
+.res{display:grid;grid-template-rows:auto 1fr auto;justify-items:center;gap:2.4cqh;text-align:center;width:100%}
+.res-head{display:grid;justify-items:center;gap:1.2cqh}
+.res-score{font-size:1.95cqh}
+.res-main{display:grid;justify-items:center;align-content:center;gap:3.6cqh;width:100%}
+.res-rank{display:grid;justify-items:center;gap:2.1cqh}
+.res .rank{font-weight:600;font-size:7.2cqh;line-height:1.15}
+.res-line{font-size:2.4cqh}
+.res .badge{display:block;margin-inline:auto;height:9.6cqh;height:round(down, 9.6cqh, 32px);width:auto;aspect-ratio:28/32}
+.hand{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:1.8cqh;justify-self:stretch;padding-inline:1.65cqh}
+.key-main{font-size:3cqh;line-height:1.4;padding:.9cqh 2.4cqh;text-shadow:0 0 6px rgba(255,171,69,.55)}
+.key-quiet{border-color:rgba(255,255,255,.3);color:#fff;font-size:1.65cqh;line-height:1.4;padding:.9cqh 1.2cqh;min-width:16.8cqh;box-sizing:border-box;text-align:center;text-shadow:0 0 6px rgba(255,171,69,.55)}
+.key-quiet:hover,.key-quiet:focus-visible{background:none;border-color:var(--orange);color:var(--orange)}
+.row.res-foot{gap:2.4cqh}
+.hand img{width:100%;height:auto;aspect-ratio:3/4;object-fit:fill;image-rendering:pixelated;display:block}
 .row{display:flex;gap:.5em;flex-wrap:wrap;justify-content:center}
+.share{position:absolute;inset:0;z-index:3;background:rgba(9,6,4,.94);display:flex;flex-direction:column;align-items:center;padding:4% 7%;box-sizing:border-box;overflow-y:auto;scrollbar-width:none}
+.share-box{margin-block:auto;display:grid;justify-items:center;gap:2.4cqh;width:100%}
+.share-tilt{position:relative;max-width:100%;transition:transform .35s cubic-bezier(.2,.7,.3,1);will-change:transform;
+  box-shadow:0 1.6cqh 3.5cqh rgba(0,0,0,.98),0 6.3cqh 6.3cqh rgba(0,0,0,.85),0 14.3cqh 8.6cqh rgba(0,0,0,.5),0 25.3cqh 10.1cqh rgba(0,0,0,.15),0 39.6cqh 11.1cqh rgba(0,0,0,.02)}
+.share-tilt::after{content:"";position:absolute;inset:0;border:2px solid;border-image:linear-gradient(141deg,#3e3e3e,#363636 49%,#262626) 1;pointer-events:none}
+.share-img{display:block;width:auto;height:auto;max-width:100%;max-height:72cqh}
+.share-box .row{position:relative;z-index:1}
+.share-wait{color:var(--cyan);letter-spacing:.1em}
 
 /* Pause menu */
 .menu{position:absolute;inset:0;z-index:3;background:rgba(9,6,4,.94);display:grid;place-items:center;padding:7%}
@@ -302,7 +341,8 @@ canvas.static{position:absolute;inset:0;width:100%;height:100%;image-rendering:p
 .chin{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--space-3);padding:var(--space-6) var(--space-1) var(--space-6)}
 .plate{justify-self:start;display:flex;align-items:center;gap:var(--space-3);min-width:0;font-family:var(--hw-font);font-weight:500;font-size:13px;line-height:1.4;letter-spacing:2.34px;color:var(--label);white-space:nowrap}
 .plate span{color:var(--label-dim)}
-.mark{justify-self:center;color:var(--mark);line-height:0}
+.mark{justify-self:center;color:var(--mark);line-height:0;background:none;border:0;padding:0;margin:0;cursor:pointer}
+.mark:focus-visible{outline:2px solid var(--orange);outline-offset:4px}
 .mark svg{display:block}
 .controls{justify-self:end;display:flex;align-items:center;gap:var(--space-2)}
 .hw{display:inline-grid;place-items:center;box-sizing:border-box;height:32px;margin:0;padding:0;font-family:var(--hw-font);font-weight:500;font-size:13px;line-height:1;letter-spacing:.04em;color:var(--mark);background:linear-gradient(180deg,var(--hw-hi),var(--hw));border:1px solid var(--hw-border);border-radius:var(--radius-md);box-shadow:inset 0 1px 0 var(--hw-shine),0 2px 0 var(--hw-lip)}
@@ -310,7 +350,8 @@ canvas.static{position:absolute;inset:0;width:100%;height:100%;image-rendering:p
 .hw:disabled{opacity:.45}
 .hw.step{width:44px}
 .hw.chin-menu{width:62px;color:var(--label);letter-spacing:.06em}
-.hw.power{width:40px;height:40px;border-radius:50%;font-family:var(--pixel);font-size:9px;color:var(--mark)}
+.hw.power{width:40px;height:40px;border-radius:50%;color:var(--mark)}
+.hw.power svg{display:block;width:22px;height:22px}
 .hw.theme{position:relative;width:62px;height:32px;border-radius:16px;color:var(--knob-ink)}
 .theme-knob{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--knob);color:var(--knob-ink);display:grid;place-items:center;box-shadow:inset 0 1px 0 var(--hw-shine),0 1px 1px rgba(0,0,0,.35);transform:translateX(30px);transition:transform 240ms cubic-bezier(.2,.8,.2,1)}
 [data-theme="light"] .theme-knob{transform:translateX(0)}
@@ -321,12 +362,25 @@ canvas.static{position:absolute;inset:0;width:100%;height:100%;image-rendering:p
 [data-theme="light"] .ico-sun{opacity:1;transform:translate(-50%,-50%)}
 .led{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);flex:none}
 .led.off{background:var(--led-off);box-shadow:none}
-.stand{width:34%;height:var(--space-4);background:var(--stand);border-radius:0 0 var(--radius-xl) var(--radius-xl);box-shadow:0 10px 30px var(--plastic-shadow)}
+/* Stand: a tilt-and-swivel base seen front-on, like the bezel. A round collar sits in the shadow under the case and flares into a plinth whose sides taper out to the floor.
+   Drawn as SVG (see the markup) because tapered sides with rounded corners need real curves, and so they scale with the monitor. Key light is above and to the left. */
+.stand{position:relative;width:38%;aspect-ratio:360/48;margin-top:-1px}
+.stand svg{display:block;width:100%;height:100%;overflow:visible}
+.stand::before{content:"";position:absolute;left:0;right:0;bottom:-2px;height:5px;z-index:-1;border-radius:3px;background:var(--contact-line);filter:blur(1.5px)}
+.stand::after{content:"";position:absolute;left:-1%;right:-4%;bottom:-18%;height:30%;z-index:-1;border-radius:999px;background:var(--contact);filter:blur(6px)}
+
+/* Studio: a seamless backdrop. Positioned against .monitor, so 100% is the bottom of the stand and the horizon sits behind the monitor. */
+.scene{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.scene > *{position:absolute}
+.ground{left:50%;width:220vw;translate:-50% 0;top:64%;height:200vh;
+  background:radial-gradient(33vw 22vh at 50% 36%, var(--floor-pool), transparent 70%),linear-gradient(to bottom, transparent, var(--floor-back) 90px, var(--floor-front) 60vh)}
+.cast{left:-3%;right:-1%;top:calc(100% - 34px);height:70px;border-radius:50%;background:radial-gradient(closest-side, var(--cast), transparent);filter:blur(6px)}
+.spill{left:-12%;right:-12%;top:calc(100% - 10px);height:clamp(80px, 22%, 220px);background:radial-gradient(50% 100% at 50% 0, var(--spill), transparent 80%);transition:opacity .5s ease}
+html:has(#led.off) .spill{opacity:0}
 @media (max-width:880px){
   .plate span{display:none}
 }
 @media (max-width:700px){
-  body{overflow:auto;justify-content:flex-start}
   .monitor{width:100%}
   .bezel{padding:10px 10px 0;border-radius:28px 28px 18px 18px}
   .recess{padding:8px;border-radius:18px}
@@ -340,11 +394,22 @@ canvas.static{position:absolute;inset:0;width:100%;height:100%;image-rendering:p
   .content{padding:7% 6%}
   .opts{grid-template-columns:1fr}
   .rv-grid,.cmp-grid{grid-template-columns:1fr}
+  .rv-grid{gap:4.5cqh}
+  .yearbars{height:30cqh}
   .unit{white-space:normal}
   .big{font-size:14cqh}
-  .hand img{height:9cqh}
+  .hand{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2cqh;padding-inline:9cqh}
+  .res{gap:2cqh}
+  .res-main{gap:2cqh}
+  .res .rank{font-size:6cqh}
+  .res-line{font-size:2.1cqh}
+  .res .badge{height:64px}
+  .is-results .hand{padding-inline:11cqh}
+  .key-main{justify-self:stretch;font-size:2.6cqh;white-space:nowrap}
+  .key-quiet{font-size:1.5cqh}
   .plate span{display:none}
   .chin{padding:var(--space-3) 0 var(--space-4)}
+  .stand{display:none}
 }
 @media (max-width:560px){
   .chin{display:flex;flex-wrap:wrap;justify-content:center;row-gap:var(--space-3)}
@@ -359,6 +424,11 @@ canvas.static{position:absolute;inset:0;width:100%;height:100%;image-rendering:p
 </head>
 <body>
 <div class="monitor">
+  <div class="scene" aria-hidden="true">
+    <div class="ground"></div>
+    <div class="cast"></div>
+    <div class="spill"></div>
+  </div>
   <div class="bezel">
     <div class="recess">
       <div class="screen" id="screen">
@@ -374,8 +444,8 @@ canvas.static{position:absolute;inset:0;width:100%;height:100%;image-rendering:p
     </div>
     <div class="chin">
       <div class="plate">NEXUS MODS<span>MODEL YR-2026</span></div>
-      <div class="mark" aria-hidden="true">
-        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <button class="mark" id="skipBtn" type="button" title="Skip to results" aria-label="Skip to results with sample answers">
+        <svg width="40" height="40" aria-hidden="true" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g id="logo-flattened">
 <g id="logo-flattened_2" filter="url(#filter0_i_0_9)">
 <path d="M30.3283 0.0471906C30.9261 0.108738 31.5802 0.375063 32.2009 0.702337C32.8356 1.03697 33.4989 1.46988 34.1294 1.92378C35.3904 2.83168 36.5697 3.85983 37.205 4.45599L37.3565 4.59813L37.4101 4.79904C38.0498 7.19546 37.3199 9.70054 36.1956 12.1475C37.3584 14.5304 38.0111 17.2088 38.0111 20.0399C38.0111 21.8231 37.752 23.5457 37.2698 25.1721C38.4225 26.4586 39.3142 27.9487 39.884 29.704L39.9316 29.8506L39.9157 30.004C39.8538 30.6029 39.5875 31.2579 39.2603 31.8796C38.9258 32.5152 38.4932 33.1795 38.0396 33.8107C37.1324 35.0734 36.1053 36.2541 35.5098 36.89L35.3677 37.0417L35.1671 37.0953C32.9071 37.6989 30.5519 37.078 28.2418 36.0574C25.7858 37.3206 23.0015 38.0335 20.051 38.0335C18.1165 38.0335 16.2534 37.727 14.5075 37.16C13.1794 38.3734 11.6363 39.3048 9.80914 39.885L9.6624 39.9316L9.50947 39.9146C8.91212 39.8481 8.26031 39.5763 7.6423 39.2439C7.0104 38.9041 6.35062 38.4657 5.72393 38.0066C4.47042 37.0883 3.29963 36.0505 2.66934 35.4491L2.51901 35.3056L2.46708 35.1043C1.84071 32.6777 2.61291 30.1483 3.78392 27.6771C2.6977 25.3588 2.09065 22.7704 2.09065 20.0399C2.09065 18.2606 2.34845 16.5416 2.82866 14.9183C1.60813 13.5932 0.668435 12.0506 0.0786682 10.221L0.0313314 10.0742L0.0475098 9.92088C0.110639 9.32207 0.378337 8.66759 0.706763 8.04662C1.04257 7.41171 1.47655 6.74835 1.93139 6.118C2.84118 4.85719 3.87076 3.67863 4.46761 3.04391L4.60995 2.8925L4.81062 2.83934C7.13862 2.22264 9.56466 2.90417 11.9372 3.98287C14.3743 2.74438 17.1313 2.04632 20.051 2.04632C21.8965 2.04632 23.6769 2.32538 25.3526 2.84334C26.6708 1.61885 28.2064 0.674568 30.0289 0.0792076L30.1752 0.0313822L30.3283 0.0471906ZM12.9192 25.1703L14.4054 25.9687L14.1149 26.5925C13.4658 27.9859 12.0042 30.2559 10.1058 32.1663C8.64636 33.635 6.83593 34.9842 4.86394 35.466C5.37718 35.9041 5.97027 36.384 6.58145 36.8317C7.17711 37.2681 7.77758 37.6648 8.32945 37.9616C8.81685 38.2237 9.22246 38.3837 9.52951 38.4457C13.5927 37.09 16.1527 33.7021 18.1877 28.856L18.5171 28.0714L19.2395 28.5195C19.4057 28.6225 19.5603 28.717 19.7037 28.8035L18.1796 23.1101L12.9192 25.1703ZM30.4087 29.8047C27.8149 32.5651 24.1342 34.2888 20.0515 34.2888C19.0591 34.2888 18.0905 34.187 17.1555 33.9932C16.6897 34.7048 16.1913 35.3708 15.6544 35.9848C17.0542 36.3714 18.5285 36.578 20.051 36.578C24.7659 36.578 29.0191 34.5976 32.0271 31.4217C31.7548 31.1091 31.4646 30.8024 31.1604 30.5036C30.9151 30.2625 30.6634 30.0293 30.4087 29.8047ZM32.9298 32.5811C31.9959 33.5436 30.9554 34.4017 29.8274 35.1364C31.4184 35.7379 32.8817 36.0191 34.2341 35.8068C34.1292 34.7231 33.6487 33.6302 32.9298 32.5811ZM23.0781 21.4436L25.1738 26.6982L25.9596 25.2033L26.5844 25.4897C27.98 26.1295 30.2567 27.577 32.1777 29.4645C33.6545 30.9156 35.0146 32.7193 35.5103 34.6913C35.9437 34.1738 36.4182 33.5761 36.8605 32.9604C37.2916 32.3604 37.6831 31.7558 37.9753 31.2007C38.2333 30.7105 38.3899 30.3029 38.4495 29.9948C37.066 25.9343 33.6653 23.395 28.8132 21.3926L28.0276 21.0683L28.4694 20.3412C28.571 20.174 28.6641 20.0184 28.7494 19.8741L23.0781 21.4436ZM4.6497 29.3022C3.91283 31.0696 3.5382 32.6878 3.76002 34.1791C4.94277 34.0732 6.13968 33.518 7.28065 32.6924C6.27549 31.6742 5.39077 30.5364 4.6497 29.3022ZM20.0515 7.24653C16.4284 7.24653 13.158 8.75825 10.8339 11.1863C11.7506 11.8798 12.6413 12.4425 13.3635 12.8319L14.971 9.78901L18.8169 19.4899L8.41833 22.3446L9.06547 20.9282L9.06587 20.9274L9.06633 20.9262L9.06766 20.9234L9.07152 20.9151C9.07469 20.9083 9.07901 20.8991 9.08457 20.8875C9.09571 20.8642 9.1118 20.8311 9.13338 20.7878C9.17652 20.7013 9.24165 20.5742 9.33318 20.4042C9.44656 20.1935 9.60057 19.9167 9.80348 19.5692C8.96107 19.1977 8.15408 18.8033 7.38857 18.3802C7.31826 18.9235 7.28178 19.4775 7.28178 20.04C7.28178 23.5238 8.67174 26.6822 10.9262 28.9892C11.5798 28.1191 12.1128 27.2781 12.4873 26.5898L9.45888 24.9628L19.1624 21.1624L21.9553 31.5957L20.5451 30.9397L20.5442 30.9393L20.5403 30.9375L20.532 30.9335C20.5253 30.9303 20.5161 30.926 20.5045 30.9203C20.4813 30.9091 20.4484 30.8927 20.4053 30.8709C20.3192 30.8272 20.1927 30.7613 20.0234 30.6687C19.8138 30.5539 19.5384 30.3981 19.1926 30.1929C18.8079 31.0557 18.3995 31.8811 17.961 32.6625C18.6412 32.7748 19.3395 32.8334 20.0515 32.8334C23.6816 32.8334 26.9576 31.3156 29.2825 28.8791C28.3099 28.133 27.3577 27.5301 26.5938 27.1203L24.9926 30.1665L21.1268 20.4736L31.5195 17.5975L30.8753 19.0152L30.8749 19.0161L30.8731 19.02L30.8692 19.0284C30.8661 19.0351 30.8618 19.0443 30.8562 19.056C30.8451 19.0793 30.8291 19.1125 30.8076 19.1558C30.7647 19.2424 30.6998 19.3695 30.6086 19.5398C30.4957 19.7507 30.3423 20.0278 30.1401 20.3758C31.0432 20.7719 31.9058 21.1942 32.7204 21.6502C32.7866 21.1228 32.8209 20.5854 32.8209 20.04C32.8209 16.4818 31.371 13.2631 29.0309 10.9442C28.3711 11.8337 27.8349 12.6944 27.4605 13.3962L30.5022 14.998L20.8304 18.8786L17.9515 8.46885L19.3671 9.11312L19.368 9.11352L19.3718 9.11532L19.3802 9.11919C19.387 9.12234 19.3962 9.12666 19.4078 9.1322C19.4311 9.14329 19.4642 9.15928 19.5074 9.18076C19.5938 9.22373 19.7209 9.28865 19.8909 9.37986C20.1015 9.49287 20.3783 9.64633 20.7257 9.84864C21.1009 8.9882 21.4997 8.16448 21.9286 7.38387C21.3159 7.29345 20.6892 7.24653 20.0515 7.24653ZM4.02174 16.072C3.70928 17.3432 3.54344 18.6721 3.54344 20.0399C3.54344 24.6254 5.40608 28.7748 8.41467 31.7704C8.63871 31.5684 8.85949 31.3576 9.07625 31.1394C9.40191 30.8117 9.71356 30.4725 10.0091 30.1296C7.42698 27.55 5.82899 23.9821 5.82899 20.04C5.82899 19.1997 5.90158 18.3763 6.04084 17.5759C5.31949 17.1101 4.64438 16.6108 4.02174 16.072ZM31.5249 8.15008C31.2906 8.36366 31.06 8.58706 30.8339 8.81843C30.5223 9.13716 30.224 9.46651 29.9405 9.79942C32.6125 12.3899 34.2737 16.0205 34.2737 20.04C34.2737 20.8671 34.2033 21.6777 34.0683 22.4663C34.7893 22.9394 35.463 23.447 36.0829 23.9955C36.3934 22.7281 36.5584 21.4033 36.5584 20.0399C36.5583 15.3727 34.6286 11.157 31.5249 8.15008ZM4.46255 5.24267C4.02809 5.75923 3.55233 6.35599 3.10875 6.97072C2.67643 7.56985 2.28372 8.17362 1.99045 8.72812C1.73143 9.21785 1.57396 9.62506 1.51375 9.93302C2.88895 13.9964 6.28442 16.5427 11.1324 18.5551L11.9173 18.881L11.474 19.6071C11.3721 19.7742 11.2786 19.9296 11.1931 20.0737L16.8676 18.5159L14.7827 13.2569L13.9938 14.7502L13.3696 14.4625C11.9753 13.8198 9.7016 12.3678 7.78451 10.4763C6.31065 9.02213 4.95414 7.21568 4.46255 5.24267ZM30.3203 1.51617C26.2685 2.90546 23.7365 6.31446 21.7416 11.1772L21.4186 11.9645L20.6925 11.5225C20.5255 11.4208 20.3701 11.3275 20.226 11.2422L21.797 16.9229L27.0403 14.8192L25.5475 14.0331L25.8329 13.4069C26.4705 12.0082 27.9133 9.72612 29.7958 7.80009C31.2431 6.31936 33.0424 4.95523 35.0103 4.45712C34.4935 4.02333 33.8964 3.5484 33.2816 3.10574C32.6824 2.67432 32.0786 2.2826 31.5243 1.99035C31.0348 1.73224 30.6279 1.57562 30.3203 1.51617ZM36.1248 5.73487C34.9565 5.84923 33.7779 6.4027 32.6554 7.22199C33.6637 8.21724 34.5551 9.33095 35.3072 10.5407C36.0094 8.79499 36.355 7.19995 36.1248 5.73487ZM20.051 3.50182C15.3322 3.50183 11.076 5.48539 8.06753 8.66562C8.30145 8.92832 8.54772 9.18656 8.80388 9.43929C9.09562 9.72713 9.39631 10.0039 9.70055 10.2681C12.294 7.51178 15.9721 5.7911 20.0515 5.7911C20.9651 5.7911 21.8586 5.87749 22.7244 6.04243C23.1852 5.32452 23.6791 4.6523 24.2122 4.0319C22.8828 3.68602 21.4884 3.50182 20.051 3.50182ZM10.356 4.89042C8.68478 4.23018 7.15301 3.91116 5.74111 4.12975C5.84901 5.26947 6.37218 6.42012 7.15129 7.51988C8.11298 6.52555 9.18821 5.64208 10.356 4.89042Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/>
@@ -394,7 +464,7 @@ canvas.static{position:absolute;inset:0;width:100%;height:100%;image-rendering:p
 </filter>
 </defs>
 </svg>
-      </div>
+      </button>
       <div class="controls">
         <button class="hw step" id="backBtn" type="button" aria-label="Back"><svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M10 12V0L0 6.5 10 12Z" fill="currentColor"/></svg></button>
         <button class="hw step" id="nextBtn" type="button" aria-label="Continue"><svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0v12l10-5.5L0 0Z" fill="currentColor"/></svg></button>
@@ -405,12 +475,58 @@ canvas.static{position:absolute;inset:0;width:100%;height:100%;image-rendering:p
             <svg class="ico ico-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
           </span>
         </button>
-        <button class="hw power" id="powerBtn" type="button" aria-label="Power">⏻</button>
+        <button class="hw power" id="powerBtn" type="button" aria-label="Power"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7.05 7.1a7.5 7.5 0 1 0 9.9 0"/><path d="M12 3.7v8.3"/></svg></button>
         <span class="led" id="led"></span>
       </div>
     </div>
   </div>
-  <div class="stand"></div>
+  <div class="stand" aria-hidden="true">
+    <svg viewBox="0 0 360 48" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- Collar: the swivel joint. Flares into the plinth with a small fillet. -->
+        <path id="stand-collar" d="M72 0H288L292 15Q293 24 305 24V27H55V24Q67 24 68 15Z"/>
+        <!-- Plinth: sides taper out to the floor; 8-unit top corners, 3-unit bottom corners. -->
+        <path id="stand-plinth" d="M3.5 48Q0 48 1.05 45.19L6.19 31.49Q9 24 17 24H343Q351 24 353.81 31.49L358.95 45.19Q360 48 356.5 48Z"/>
+        <!-- Shade from the case above: darkest where the collar meets it. -->
+        <linearGradient id="stand-under" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color:var(--stand-shade)"/>
+          <stop offset=".9" style="stop-color:var(--stand-shade);stop-opacity:0"/>
+        </linearGradient>
+        <!-- The collar is round, so it darkens as it turns away at each side; more on the right, away from the light. -->
+        <linearGradient id="stand-turn" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" style="stop-color:var(--stand-shade);stop-opacity:.3"/>
+          <stop offset=".2" style="stop-color:var(--stand-shade);stop-opacity:0"/>
+          <stop offset=".7" style="stop-color:var(--stand-shade);stop-opacity:0"/>
+          <stop offset="1" style="stop-color:var(--stand-shade);stop-opacity:.6"/>
+        </linearGradient>
+        <linearGradient id="stand-face" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color:var(--plastic)"/>
+          <stop offset="1" style="stop-color:var(--plastic-lo)"/>
+        </linearGradient>
+        <!-- A little brighter on the left of the plinth, a little darker on the right. -->
+        <linearGradient id="stand-side" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" style="stop-color:var(--plastic-lit)"/>
+          <stop offset=".45" style="stop-color:var(--plastic-lit);stop-opacity:0"/>
+          <stop offset=".6" style="stop-color:var(--plastic-dark);stop-opacity:0"/>
+          <stop offset="1" style="stop-color:var(--plastic-dark)"/>
+        </linearGradient>
+        <!-- The highlight fades out as the top edge rolls into each corner. -->
+        <linearGradient id="stand-glint" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="360" y2="0">
+          <stop offset=".02" style="stop-color:var(--plastic-glint);stop-opacity:0"/>
+          <stop offset=".06" style="stop-color:var(--plastic-glint)"/>
+          <stop offset=".94" style="stop-color:var(--plastic-glint)"/>
+          <stop offset=".98" style="stop-color:var(--plastic-glint);stop-opacity:0"/>
+        </linearGradient>
+      </defs>
+      <use href="#stand-collar" style="fill:var(--plastic-lo)"/>
+      <use href="#stand-collar" fill="url(#stand-turn)"/>
+      <use href="#stand-collar" fill="url(#stand-under)"/>
+      <use href="#stand-plinth" fill="url(#stand-face)"/>
+      <use href="#stand-plinth" fill="url(#stand-side)"/>
+      <!-- One soft highlight along the plinth's top edge, running the full width. -->
+      <path d="M6.6 31.4Q9.3 24.5 17 24.5H343Q350.7 24.5 353.4 31.4" fill="none" stroke="url(#stand-glint)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+    </svg>
+  </div>
 </div>
 <script>
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -436,39 +552,40 @@ let msgT;
 function osd(msg) { document.querySelectorAll('.osd-msg').forEach(m => m.remove()); const m = document.createElement('div'); m.className = 'osd-msg'; m.textContent = msg; $('#screen').appendChild(m); clearTimeout(msgT); msgT = setTimeout(() => m.remove(), 2400); }
 
 /* ---------- Quiz content ----------
-   Figures are as of 4 November 2026. The reporting window closes on 24 November.
-   Questions 6 and 8 are still sample data. See docs/content.md. */
+   Figures cover the full window, 25 November 2025 to 24 November 2026 (pulled 7 December).
+   Question 6 is real (Donation Points payouts, December 2025 to November 2026) but needs sign-off.
+   The question 8 charity total is still to come. See docs/content.md. */
 const QUIZ = [
   {name:'Audience', lv:1, bg:'question1-bg.jpg', q:'How many new players joined Nexus Mods in 2026?', ctx:'Every modding journey starts with an account.',
-   opts:['12.1 million','2.4 million','6 million','24 million'], a:0, close:[2,3],
-   reveal:{value:12112164, f:'M2', unit:'NEW PLAYERS', line:'And 10.8 million of them downloaded a mod.', gfx:{type:'people', on:24, prev:0, total:30, legend:['1 figure = 500,000 players','']}},
-   cmp:{h:'Already level with last year, with three weeks to go', vs:{prev:12083448, cur:12112164, f:'M2'}, an:{big:'2.5s', em:'2.5 seconds', text:'On average, a new account was created every 2.5 seconds.'}}},
-  {name:'Catalogue', lv:2, part:'1/2', q:'How many new games got their own home on Nexus Mods this year?', ctx:'New worlds, new communities.',
-   opts:['400','1,605','900','3,200'], a:1, close:[2,3],
-   reveal:{value:1605, f:'int', unit:'NEW GAMES ADDED', line:'Biggest newcomer: Resident Evil Requiem, downloaded by 9.2 million people.', gfx:{type:'squares', on:161, total:180, cols:20, legend:['1 square = 10 games','']}},
-   cmp:{h:'More than four new games, every day', vs:{prev:917, cur:1605, f:'int'}, an:{big:'4.7', em:'4.7', text:'4.7 new games a day, on average.'}}},
-  {name:'Catalogue', lv:2, part:'2/2', q:'How many games passed 1 million mod downloads this year?', ctx:'The one-million club.',
-   opts:['25','55','240','110'], a:3, close:[1,2],
-   reveal:{value:110, f:'int', unit:'GAMES WITH 1M+ DOWNLOADS', line:'And 32 of them passed 10 million.', gfx:{type:'squares', on:110, hi:32, total:120, cols:20, legend:['1 square = 1 game','Bright = 10M+']}},
-   cmp:{h:'The one-million club keeps growing', vs:{prev:93, cur:110, f:'int'}, an:{big:'32', em:'32', text:'32 games reached 10 million downloads. At one a second, that takes nearly four months.'}}},
-  {name:'Creators', lv:3, part:'1/2', q:'How many people published their first ever mod in 2026?', ctx:'Every creator starts somewhere.',
-   opts:['42,200','8,000','18,000','90,000'], a:0, close:[2,3],
-   reveal:{value:42183, f:'K', unit:'FIRST-TIME CREATORS', line:'How many updates they shipped on top of that is still to come.', gfx:{type:'squares', on:84, total:100, cols:20, legend:['1 brick = 500 creators','']}},
-   cmp:{h:'A new creator about every 12 minutes', vs:{prev:25885, cur:42183, f:'K'}, an:{big:'8×', em:'eight times', text:'Enough new creators to fill the Royal Albert Hall eight times.'}}},
+   opts:['12.9 million','7.4 million','18.6 million','3.9 million'], a:0,
+   reveal:{value:12896859, f:'M2', unit:'NEW PLAYERS', line:'And 11.5 million of them downloaded a mod. Hey, you. You\u2019re finally awake.', gfx:{type:'people', on:26, prev:0, total:30, legend:['1 figure = 500,000 players','']}},
+   cmp:{h:'Over 12 million for the second year running', vs:{prev:12083448, cur:12896859, f:'M2'}, an:{big:'2.4s', em:'2.4 seconds', text:'On average, a new account was created every 2.4 seconds.'}}},
+  {name:'Catalogue', lv:2, part:'1/2', q:'How many games got their own Nexus Mods page for the first time this year?', ctx:'New worlds, new communities.',
+   opts:['870','1,815','1,140','2,285'], a:1,
+   reveal:{value:1815, f:'int', unit:'NEW GAMES ADDED', line:'Biggest newcomer: Resident Evil Requiem, downloaded by 9.7 million people. What\u2019re ya modding, stranger?', gfx:{type:'squares', on:91, total:100, cols:20, legend:['1 square = 20 games','']}},
+   cmp:{h:'Nearly twice as many as 2025', vs:{prev:917, cur:1815, f:'int'}, an:{big:'', em:'December 2030', text:'Play one a day from 1 January, and you\u2019d still be going in December 2030.'}}},
+  {name:'Catalogue', lv:2, part:'2/2', q:'How many games joined the million-download club this year?', ctx:'The one-million club.',
+   opts:['25','55','240','115'], a:3,
+   reveal:{value:115, f:'int', unit:'GAMES WITH 1M+ DOWNLOADS', line:'And 32 of them passed 10 million.', gfx:{type:'squares', on:115, hi:32, total:120, cols:20, legend:['1 square = 1 game','Bright = 10M+']}},
+   cmp:{h:'22 new members of the million club', vs:{prev:93, cur:115, f:'int'}, an:{big:'', em:'', text:'From Skyrim to Stardew, that\u2019s a lot of games worth coming back to.'}}},
+  {name:'Creators', lv:3, part:'1/2', q:'How many modders hit Publish for the very first time in 2026?', ctx:'Every creator starts somewhere.',
+   opts:['46,900','27,600','61,900','14,300'], a:0,
+   reveal:{value:46918, f:'K', unit:'FIRST-TIME CREATORS', line:'Welcome to the club. Your first endorsement is out there somewhere.', gfx:{type:'squares', on:94, total:100, cols:20, legend:['1 brick = 500 creators','']}},
+   cmp:{h:'A new creator about every 11 minutes', vs:{prev:25836, cur:46918, f:'K'}, an:{big:'', em:'', text:'That\u2019s an army bigger than anything Calradia has ever seen.'}}},
   {name:'Creators', lv:3, part:'2/2', q:'How many live collections did the community create in 2026?', ctx:'Curated loadouts, ready to install.',
-   opts:['1,500','3,000','5,975','12,000'], a:2, close:[1,3],
-   reveal:{value:5975, f:'int', unit:'LIVE COLLECTIONS', line:'Staff pick of the year is still to be chosen.', gfx:{type:'squares', on:30, total:40, cols:10, legend:['1 crate = 200 collections','']}},
-   cmp:{h:'Live collections are up by half', vs:{prev:3876, cur:5975, f:'int'}, an:{big:'17', em:'17', text:'17 new live collections every day.'}}},
+   opts:['2,150','3,410','6,526','8,820'], a:2,
+   reveal:{value:6526, f:'int', unit:'LIVE COLLECTIONS', line:'Proof there\u2019s no wrong way to play. Thomas the Tank Engine dragons included.', gfx:{type:'squares', on:33, total:40, cols:10, legend:['1 crate = 200 collections','']}},
+   cmp:{h:'Live collections are up 69% on 2025', vs:{prev:3855, cur:6526, f:'int'}, an:{big:'', em:'80 minutes', text:'A new live collection about every 80 minutes.'}}},
   {name:'Loot', lv:4, q:'How much did creators earn through Donation Points in 2026?', ctx:'Downloads turn into real rewards.',
-   opts:['$0.9M','$3.6M','$1.8M','$7.2M'], a:1, close:[2,3],
-   reveal:{value:3.62e6, f:'$M', unit:'PAID TO CREATORS', line:'Sample figure. Needs sign-off before launch.', gfx:{type:'coins', q:[0.82,0.86,0.93,1.01], legend:['Paid per quarter','1 coin = $100K']}},
-   cmp:{h:'Creators earned more than ever', vs:{prev:3.0e6, cur:3.62e6, f:'$M'}, an:{big:'$9.9K', em:'$9.9K', text:'Sample figure. About $9.9K paid out every day.'}}},
+   opts:['$2.4M','$5.1M','$3.7M','$9.6M'], a:1,
+   reveal:{value:5097300, f:'$M', unit:'PAID TO CREATORS', line:'Toss a coin to your modder.', gfx:{type:'coins', q:[1.22,1.24,1.29,1.34], labels:['DEC\u2013FEB','MAR\u2013MAY','JUN\u2013AUG','SEP\u2013NOV'], legend:['Every 3 months','1 coin = $100K']}},
+   cmp:{h:'Up 14% on 2025', vs:{prev:4464728, cur:5097300, f:'$M'}, an:{big:'', em:'$14K', text:'$14K paid to creators every day.'}}},
   {name:'Peak hours', lv:5, q:'Which month was our busiest for downloads?', ctx:'Launches and updates send traffic through the roof.',
-   opts:['June','September','November','January'], a:3, close:[],
-   reveal:{value:828e6, f:'M', unit:'DOWNLOADS IN JANUARY', line:'October was the next busiest, at 706 million.', gfx:{type:'bars', v:[666,828,648,561,508,545,621,629,680,618,706], labels:['D','J','F','M','A','M','J','J','A','S','O'], hi:1, legend:['Dec to Oct, in millions','']}},
-   cmp:{h:'January beat a typical month by about a third', vs:{prev:637e6, cur:828e6, f:'M', labels:['AVG','JAN']}, an:{big:'+30%', em:'+30%', text:'+30% more than a typical month this year.'}}},
-  {name:'Side quests', lv:6, q:'How many community events did we host in 2026?', ctx:'From Las Vegas to modding festivals.',
-   opts:['4','7','5','12'], a:1, close:[0,2],
+   opts:['June','September','October','January'], a:3,
+   reveal:{value:828e6, f:'M', unit:'DOWNLOADS IN JANUARY', line:'New year, new load order. October came second, at 706 million.', gfx:{type:'bars', v:[666,828,648,561,508,545,621,629,680,618,706], labels:['D','J','F','M','A','M','J','J','A','S','O'], hi:1, legend:['Dec to Oct, in millions','']}},
+   cmp:{h:'January beat a typical month by nearly a third', vs:{prev:637e6, cur:828e6, f:'M', labels:['AVG','JAN']}, an:{big:'', em:'26.7 million', text:'26.7 million downloads a day, about 309 every second.'}}},
+  {name:'Side quests', lv:6, q:'How many side quests (aka community events) did we run in 2026?', ctx:'From Las Vegas to modding festivals.',
+   opts:['5','7','9','12'], a:1,
    reveal:{value:7, f:'int', unit:'EVENTS HOSTED', line:'From Vegas in February to Jingle Jam in December.', gfx:{type:'timeline', legend:[], ev:[
      [1.5,'Vegas','#5eead4'],
      [3.1,'Stardew Valley','#fb923c'],
@@ -478,35 +595,86 @@ const QUIZ = [
      [10.3,'Cyberpunk','#f0abfc'],
      [11.4,'Jingle Jam','#ededed'],
    ]}},
-   cmp:{h:'Jingle Jam closes the year', vs:{prev:null, cur:7, f:'int', labels:['','2026']}, an:{big:'', em:'Make-A-Wish', text:'Jingle Jam is with Make-A-Wish. The amount raised is still to come.'}}},
+   cmp:{h:'Three modathons running at once in October', vs:{prev:2, cur:7, f:'int'}, an:{big:'', em:'£[X]', text:'We raised £[X] for charity.'}}},
   {name:'Platform', lv:7, boss:true, q:'How often was a mod downloaded in 2026, on average?', ctx:'The big one. Every download, all year.',
-   opts:['Every second','Every 4 milliseconds','Every 100 milliseconds','Every millisecond'], a:1, close:[2,3],
-   reveal:{value:7.218629396e9, f:'B', unit:'DOWNLOADS SO FAR', line:'Watch it tick at this year\u2019s average rate.', gfx:{type:'ticker', rate:243, legend:['Downloads since this screen opened','']}},
-   cmp:{h:'We passed 25 billion downloads, all time', vs:{prev:5.859733712e9, cur:7.218629396e9, f:'B', labels:['2025','2026']}, an:{big:'29 Aug', em:'29 August', text:'All-time downloads passed 25 billion on 29 August 2026.'}}},
+   opts:['Every second','Every 4 milliseconds','Every 100 milliseconds','Every millisecond'], a:1,
+   reveal:{value:7.711180031e9, f:'B', unit:'DOWNLOADS IN 2026', line:'Watch it tick at this year\u2019s average rate.', gfx:{type:'ticker', rate:245, legend:['Mods downloaded since this screen loaded','245 a second']}},
+   cmp:{h:'We passed 25 billion downloads, all time', vs:{prev:5.859733712e9, cur:7.711180031e9, f:'B', labels:['2025','2026']}, an:{big:'', em:'[counter]', live:245, text:'While you\u2019ve been on this screen, the community downloaded [counter] mods.'}}},
 ];
 const RANKS = [
-  [0,'VANILLA PLAYER',"You've got the base game. Time to install some mods."],
-  [3,'WEEKEND MODDER','You know your way around a load order.'],
-  [6,'LOAD ORDER WIZARD','Not a single conflict in sight.'],
-  [8,'NEXUS LEGEND','You clearly read the patch notes. All of them.'],
+  [0,'NOVICE','Every great load order starts somewhere.'],
+  [3,'APPRENTICE',"You've opened a few mod pages in your time."],
+  [6,'EXPERT',"This year's mod list was a long story, and you know it well."],
+  [8,'MASTER','The kind of modder people tell stories about.'],
 ];
+
+/* Rank badges: 28×32 pixel art on the cards' 2px grid, drawn the same way as the
+   Figma "Rank badge" component. Scale by whole numbers only so the pixels stay crisp. */
+const BADGE_W = 28, BADGE_H = 32;
+const BADGES = {
+  NOVICE:     {rim:'#7a8ca0', rimHi:'#a9c2bf', rimLo:'#3a4a5c', face:'#9a6440', faceHi:'#c08552', faceLo:'#6b3f27', chev:'#efe5d2', n:1, planks:true},
+  APPRENTICE: {rim:'#a9c2bf', rimHi:'#efe5d2', rimLo:'#7f9895', face:'#3a4a5c', faceHi:'#5a6e84', faceLo:'#2e3b49', chev:'#efe5d2', n:2},
+  EXPERT:     {rim:'#f2c14e', rimHi:'#fce9a0', rimLo:'#ee9f3a', face:'#5b48a6', faceHi:'#a890e6', faceLo:'#3c3566', chev:'#ffd34d', n:3},
+  MASTER:     {rim:'#f2c14e', rimHi:'#fce9a0', rimLo:'#ee9f3a', face:'#12302b', faceHi:'#1f4a42', faceLo:'#0a1f1b', chev:'#7fffb0', n:3, crown:true},
+};
+/* Returns horizontal runs of one colour: [x, y, width, colour], in badge pixels. */
+function badgeRuns(name) {
+  const p = BADGES[name], SX = 4, SY = 8, OUT = '#000000';
+  const B = [[1,18]].concat(Array(12).fill([0,19]), [[1,18],[1,18],[2,17],[3,16],[4,15],[5,14],[6,13],[7,12],[8,11],[9,10]]);
+  const inS = (r, c) => r >= 0 && r < B.length && c >= B[r][0] && c <= B[r][1];
+  const nb = [[-1,0],[1,0],[0,-1],[0,1]];
+  const at = (r, c) => !inS(r, c) ? 'out' : nb.some(([a, b]) => !inS(r + a, c + b)) ? 'k'
+    : nb.some(([a, b]) => nb.some(([x, y]) => !inS(r + a + x, c + b + y))) ? 'rim' : 'face';
+  const g = Array.from({length: BADGE_H}, () => Array(BADGE_W).fill(null));
+  for (let r = 0; r < B.length; r++) for (let c = 0; c < 20; c++) {
+    const t = at(r, c); if (t === 'out') continue;
+    let col;
+    if (t === 'k') col = OUT;
+    else if (t === 'rim') col = (at(r-1,c) === 'k' || at(r,c-1) === 'k') ? p.rimHi : (at(r+1,c) === 'k' || at(r,c+1) === 'k') ? p.rimLo : p.rim;
+    else {
+      col = p.face;
+      if (at(r,c-1) === 'rim' && r < 13) col = p.faceHi;
+      if (at(r-1,c) === 'rim') col = p.faceHi;
+      if (at(r,c+1) === 'rim' || at(r+1,c) === 'rim') col = p.faceLo;
+      if (p.planks && (c === 6 || c === 13) && at(r-1,c) !== 'rim') col = p.faceLo;
+    }
+    g[r + SY][c + SX] = col;
+  }
+  const chev = new Set();
+  ({1:[7], 2:[5,9], 3:[3,7,11]})[p.n].forEach(s => { for (let i = 0; i < 4; i++) for (const c of [9 - i, 10 + i]) for (const r of [s + i, s + i + 1]) chev.add(r + ',' + c); });
+  chev.forEach(k => { const [r, c] = k.split(',').map(Number); if (at(r, c) === 'face') g[r + SY][c + SX] = p.chev; });
+  chev.forEach(k => { const [r, c] = k.split(',').map(Number); if (!chev.has((r + 1) + ',' + c) && at(r + 1, c) === 'face') g[r + 1 + SY][c + SX] = p.faceLo; });
+  if (p.crown) {
+    const cc = {k:OUT, y:'#fce9a0', g:'#f2c14e', o:'#ee9f3a', m:'#7fffb0'};
+    ['k....kk....k','kk..kyyk..kk','kyk.kygk.kgk','kygkkyggkkgk','kygggmmggggk','kggggmmgggok','kkkkkkkkkkkk']
+      .forEach((row, r) => [...row].forEach((ch, c) => { if (ch !== '.') g[2 + r][8 + c] = cc[ch]; }));
+    [[10,0],[3,24]].forEach(([r0, c0]) => [[0,1],[1,0],[1,1],[1,2],[2,1]].forEach(([dr, dc]) => { g[r0 + dr][c0 + dc] = '#7fffb0'; }));
+  }
+  const runs = [];
+  g.forEach((row, y) => { for (let x = 0; x < BADGE_W;) { const col = row[x]; if (!col) { x++; continue; } let e = x; while (e + 1 < BADGE_W && row[e + 1] === col) e++; runs.push([x, y, e - x + 1, col]); x = e + 1; } });
+  return runs;
+}
+const badgeSvg = name => `<svg class="badge" viewBox="0 0 ${BADGE_W} ${BADGE_H}" shape-rendering="crispEdges" role="img" aria-label="${name.toLowerCase()} rank badge">${badgeRuns(name).map(([x, y, w, c]) => `<rect x="${x}" y="${y}" width="${w}" height="1" fill="${c}"/>`).join('')}</svg>`;
 
 /* ---------- Screens ---------- */
 const S = [{kind:'title'}];
 QUIZ.forEach((Q, i) => { S.push({kind:'question', i}); S.push({kind:'reveal', i}); S.push({kind:'compare', i}); });
 S.push({kind:'results'});
-const CARDS = ['cards/01-audience.png','cards/02-catalogue.png','cards/03-catalogue.png','cards/04-creators.png','cards/05-creators.png','cards/06-money.png','cards/07-peak.png','cards/08-events.png','cards/09-boss.png'];
-const CARD_BACK = 'cards/back.png';
+/* Bump CARD_V whenever card art changes, so browsers drop their cached copies. */
+const CARD_V = 2;
+const CARDS = ['01-audience','02-catalogue','03-catalogue','04-creators','05-creators','06-money','07-peak','08-events','09-boss'].map(f => `cards/${f}.png?v=${CARD_V}`);
+const CARD_BACK = `cards/back.png?v=${CARD_V}`;
 let answers = [], dealt = [], dealing = false;
 const won = a => a && a.res === 'ok';
 function score(i, pick) {
-  const Q = QUIZ[i]; const res = pick === Q.a ? 'ok' : Q.close.includes(pick) ? 'close' : 'no';
+  const Q = QUIZ[i]; const res = pick === Q.a ? 'ok' : 'no';
   answers[i] = {pick, res}; return answers[i];
 }
 function likeHtml(an) {
   const i = an.em ? an.text.indexOf(an.em) : -1;
   if (i < 0) return an.text;
-  return an.text.slice(0, i) + '<b>' + an.em + '</b>' + an.text.slice(i + an.em.length);
+  const em = an.live ? '<b class="like-tick" id="likeTick">0</b>' : '<b>' + an.em + '</b>';
+  return an.text.slice(0, i) + em + an.text.slice(i + an.em.length);
 }
 function hud() {
   const el = $('#deck'); if (!el) return;
@@ -520,7 +688,7 @@ function gfx(g) {
   if (g.type === 'people') return `<div class="units people" id="g" style="grid-template-columns:repeat(10,minmax(0,1fr))">${Array.from({length:g.total}, (_, k) => `<i data-k="${k}"></i>`).join('')}</div>`;
   if (g.type === 'squares') return `<div class="units" id="g" style="grid-template-columns:repeat(${g.cols},minmax(0,1fr))">${'<i></i>'.repeat(g.total)}</div>`;
   if (g.type === 'bars') { const max = Math.max(...g.v); return `<div class="bars" id="g" style="grid-template-columns:repeat(${g.v.length},minmax(0,1fr))">${g.v.map((v, k) => `<div class="b ${k === g.hi ? 'hi' : ''}"><span>${k === g.hi ? v : ''}</span><i data-h="${v / max * 100}"></i></div>`).join('')}</div><div class="blabels" style="grid-template-columns:repeat(${g.v.length},minmax(0,1fr))">${g.labels.map(l => `<span>${l}</span>`).join('')}</div>`; }
-  if (g.type === 'coins') return `<div class="stacks" id="g">${g.q.map(v => `<div class="stack">${'<i></i>'.repeat(Math.round(v * 10))}</div>`).join('')}</div><div class="blabels" style="grid-template-columns:repeat(4,minmax(0,1fr))"><span>Q1</span><span>Q2</span><span>Q3</span><span>Q4</span></div>`;
+  if (g.type === 'coins') return `<div class="stacks" id="g">${g.q.map(v => `<div class="stack">${'<i></i>'.repeat(Math.round(v * 10))}</div>`).join('')}</div><div class="blabels" style="grid-template-columns:repeat(4,minmax(0,1fr))">${(g.labels || ['Q1','Q2','Q3','Q4']).map(l => `<span>${l}</span>`).join('')}</div>`;
   if (g.type === 'timeline') {
     const marks = g.ev.map(([m, , c]) => `<div class="m" style="left:${m / 12 * 100}%"><i style="background:${c}"></i></div>`).join('');
     const key = g.ev.map(([, t, c]) => `<span><i style="background:${c}"></i>${t}</span>`).join('');
@@ -536,8 +704,9 @@ function animate(g) {
   if (g.type === 'bars') [...el.querySelectorAll('i')].forEach((x, k) => setTimeout(() => x.style.height = x.dataset.h + '%', reduce ? 0 : 60 * k));
   if (g.type === 'coins') stagger([...el.querySelectorAll('i')], 1300);
   if (g.type === 'timeline') stagger([...el.querySelectorAll('.m')], 1200);
-  if (g.type === 'ticker') { const t0 = performance.now(), n = $('#tick'); const id = setInterval(() => { if (!n.isConnected) return clearInterval(id); n.textContent = Math.floor((performance.now() - t0) / 1000 * g.rate).toLocaleString('en-GB'); }, 50); }
+  if (g.type === 'ticker') tick($('#tick'), g.rate);
 }
+function tick(n, rate) { const t0 = performance.now(); const id = setInterval(() => { if (!n.isConnected) return clearInterval(id); n.textContent = Math.floor((performance.now() - t0) / 1000 * rate).toLocaleString('en-GB'); }, 50); }
 
 /* ---------- Renderers ---------- */
 const L = Q => `LEVEL ${String(Q.lv).padStart(2,'0')}`;
@@ -578,13 +747,13 @@ const R = {
       <div class="yearbars">${bars}</div>
       <div class="panel"><div class="hero${missed ? ' miss' : ''}" id="hero"><div class="hero-spin"><img class="face front" src="${CARDS[s.i]}" alt=""><img class="face back" src="${CARD_BACK}" alt=""><i class="edge"></i></div></div>
       <p class="like">${likeHtml(c.an)}</p></div></div></div>`; },
-  results: () => { const right = answers.filter(a => a && a.res === 'ok').length; const rank = [...RANKS].reverse().find(r => right >= r[0]);
-    let best = 0; try { best = +localStorage.getItem('yir-correct-best') || 0; if (right > best) localStorage.setItem('yir-correct-best', right); } catch (e) {}
+  results: () => { const {right, rank, line} = result();
     const hand = QUIZ.map((Q, k) => `<img class="${won(answers[k]) ? '' : 'miss'}" src="${CARDS[k]}" alt="${Q.name}${won(answers[k]) ? '' : ', missed'}">`).join('');
-    return `<div class="res"><div class="eyebrow">FINAL RESULTS</div><div class="rank ab">${rank[1]}</div><div class="muted">${rank[2]}</div>
+    return `<div class="res"><div class="res-head"><div class="eyebrow">FINAL RESULTS</div><div class="muted res-score">${right} of ${QUIZ.length} correct</div></div>
+      <div class="res-main"><div class="res-rank"><div>${badgeSvg(rank[1])}<div class="rank ab">${rank[1]}</div></div><div class="muted res-line">${line}</div></div>
       <div class="hand">${hand}</div>
-      <div class="muted">${right} of ${QUIZ.length} correct${best && right <= best ? ' · BEST ' + best : right > best && best ? ' · NEW BEST' : ''}</div>
-      <div class="row"><button class="key" id="shareRes" type="button">SAVE RESULT CARD</button><button class="key" id="again" type="button">PLAY AGAIN</button><a class="key" href="https://www.nexusmods.com" target="_blank" rel="noopener">EXPLORE MODS</a></div></div>`; }
+      <button class="key key-main" id="shareRes" type="button">SHARE YOUR RESULTS</button></div>
+      <div class="row res-foot"><a class="key key-quiet" href="https://www.nexusmods.com" target="_blank" rel="noopener">EXPLORE MODS</a><button class="key key-quiet" id="again" type="button">PLAY AGAIN</button></div></div>`; }
 };
 const INIT = {
   title() { $('#start').onclick = next; },
@@ -594,7 +763,7 @@ const INIT = {
     document.querySelector('.opt').focus({preventScroll:true});
   },
   reveal(s) { const r = QUIZ[s.i].reveal; countUp($('#val'), r.value, r.f, 1200); animate(r.gfx); },
-  compare() {
+  compare(s) {
     document.querySelectorAll('.yearbars .fill').forEach(fill => {
       const track = fill.parentElement;
       const first = [...fill.children].find(i => !i.classList.contains('dim'));
@@ -604,11 +773,139 @@ const INIT = {
       if (reduce) { fill.style.clipPath = to; return; }
       fill.animate([{ clipPath: from }, { clipPath: to }], { duration: 1100, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' });
     });
+    const an = QUIZ[s.i].cmp.an;
+    if (an.live) tick($('#likeTick'), an.live);
   },
   results() {
-    $('#again').onclick = restart; $('#shareRes').onclick = () => osd('RESULT CARD SAVED (PROTOTYPE)');
+    $('#again').onclick = restart; $('#shareRes').onclick = openShare;
   }
 };
+function shareText() {
+  const r = result().rank[1], name = r.charAt(0) + r.slice(1).toLowerCase();
+  return `I\u2019m ${/^[AEIOU]/.test(name) ? 'an' : 'a'} ${name}. Beat that.`;
+}
+function result() {
+  const right = answers.filter(a => a && a.res === 'ok').length;
+  const rank = [...RANKS].reverse().find(r => right >= r[0]);
+  return {right, rank, line: right === QUIZ.length ? 'Flawless run. Are you sure you don\u2019t work here?' : rank[2]};
+}
+
+/* ---------- Share card ---------- */
+const SHARE_W = 1080, SHARE_H = 1350;
+const loadImg = src => new Promise((ok, fail) => { const im = new Image(); im.onload = () => ok(im); im.onerror = fail; im.src = src; });
+function greyCard(im) {
+  const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+  const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+  const px = g.getImageData(0, 0, c.width, c.height), d = px.data;
+  for (let i = 0; i < d.length; i += 4) { const y = (d[i] * .299 + d[i+1] * .587 + d[i+2] * .114) * .42; d[i] = d[i+1] = d[i+2] = y; }
+  g.putImageData(px, 0, 0); return c;
+}
+function fringeText(g, text, x, y, o, colour) {
+  g.fillStyle = 'rgba(255,41,79,.55)'; g.fillText(text, x - o, y);
+  g.fillStyle = 'rgba(61,199,255,.45)'; g.fillText(text, x + o, y);
+  g.fillStyle = colour; g.fillText(text, x, y);
+}
+function wrapLines(g, text, max) {
+  const lines = []; let line = '';
+  text.split(' ').forEach(w => { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > max && line) { lines.push(line); line = w; } else line = t; });
+  if (line) lines.push(line); return lines;
+}
+async function drawShareCard() {
+  const {right, rank, line} = result();
+  await Promise.all(['600 96px "Geist Mono"', '700 420px "Geist Mono"', '400 36px "Geist Mono"', '700 18px "Geist Mono"'].map(f => document.fonts.load(f)));
+  const cards = await Promise.all(CARDS.map(loadImg));
+  const c = document.createElement('canvas'); c.width = SHARE_W; c.height = SHARE_H;
+  const g = c.getContext('2d');
+
+  /* Elliptical glow: 900 wide by 1125 tall, as on the Figma card. */
+  g.save(); g.translate(SHARE_W / 2, 562.5); g.scale(1, 1.25);
+  const bg = g.createRadialGradient(0, 0, 0, 0, 0, 900);
+  bg.addColorStop(0, '#163434'); bg.addColorStop(1, '#1a120c');
+  g.fillStyle = bg; g.fillRect(-SHARE_W / 2, -450, SHARE_W, SHARE_H / 1.25);
+  g.restore();
+
+  const knot = document.querySelector('.mark path');
+  if (knot) {
+    g.save(); g.translate(508, 48); g.scale(64 / 40, 64 / 40);
+    g.fillStyle = '#f97316'; g.fill(new Path2D(knot.getAttribute('d')), 'evenodd');
+    g.restore();
+  }
+
+  /* Text is placed by the centre of each Figma line box. */
+  g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillStyle = '#f97316';
+  g.font = '600 30px "Geist Mono"'; g.fillText('NEXUS MODS', SHARE_W / 2, 169);
+  g.fillStyle = '#ffffff';
+  g.font = '600 54px "Geist Mono"'; g.fillText('YEAR IN REVIEW QUIZ', SHARE_W / 2, 216);
+
+  /* Nine cards fanned on an arc around a point below the card. */
+  const cw = 230, ch = 307, px = SHARE_W / 2, py = 1482, r = 1030, step = 4.5 * Math.PI / 180;
+  cards.forEach((im, k) => {
+    const a = (k - 4) * step;
+    g.save();
+    g.translate(px + Math.sin(a) * r, py - Math.cos(a) * r);
+    g.rotate(a);
+    g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 24; g.shadowOffsetY = 10;
+    g.drawImage(won(answers[k]) ? im : greyCard(im), -cw / 2, -ch / 2, cw, ch);
+    g.restore();
+  });
+
+  g.save();
+  g.font = '700 18px "Geist Mono"'; if ('letterSpacing' in g) g.letterSpacing = '1.8px';
+  g.shadowColor = 'rgba(255,171,69,.55)'; g.shadowBlur = 6; g.fillStyle = '#f97316';
+  g.fillText(`${right} OF ${QUIZ.length} CORRECT`, SHARE_W / 2, 666);
+  g.restore();
+
+  /* Badge at 2×: one badge pixel is 4px, 112×128 in all. */
+  const bp = 4, bx = SHARE_W / 2 - BADGE_W * bp / 2, by = 718;
+  badgeRuns(rank[1]).forEach(([x, y, w, col]) => { g.fillStyle = col; g.fillRect(bx + x * bp, by + y * bp, w * bp, bp); });
+
+  g.font = '600 104px "Geist Mono"';
+  g.save(); g.shadowColor = 'rgba(255,255,255,.55)'; g.shadowBlur = 6;
+  fringeText(g, rank[1], SHARE_W / 2, 912, 5, '#ffffff');
+  g.restore();
+
+  g.font = '400 38px "Geist Mono"'; g.fillStyle = 'rgba(237,237,237,.8)';
+  wrapLines(g, line, 820).forEach((line, k) => g.fillText(line, SHARE_W / 2, 1002 + k * 48));
+
+  g.font = '700 430px "Geist Mono"';
+  fringeText(g, '2026', SHARE_W / 2, 1293, 8, '#f97316');
+
+  return new Promise(ok => c.toBlob(ok, 'image/png'));
+}
+function closeShare() { const m = $('#share'); if (!m) return; if (m.url) URL.revokeObjectURL(m.url); m.remove(); $('#shareRes') && $('#shareRes').focus(); }
+async function openShare() {
+  if ($('#share')) return;
+  const m = document.createElement('div'); m.className = 'share'; m.id = 'share';
+  m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Share your result');
+  m.innerHTML = '<div class="share-box"><div class="share-wait">PRINTING YOUR CARD…</div></div>';
+  $('#content').appendChild(m);
+  let blob;
+  try { blob = await drawShareCard(); } catch (e) { blob = null; }
+  if (!m.isConnected) return;
+  if (!blob) { m.querySelector('.share-box').innerHTML = '<div class="share-wait">COULDN\u2019T PRINT THE CARD</div><div class="row"><button class="key" id="shClose" type="button">CLOSE</button></div>'; $('#shClose').onclick = closeShare; $('#shClose').focus(); return; }
+  const {right, rank} = result();
+  const url = m.url = URL.createObjectURL(blob), name = 'nexus-mods-year-in-review-2026.png';
+  const file = new File([blob], name, {type: 'image/png'});
+  const native = navigator.canShare && navigator.canShare({files: [file]});
+  m.querySelector('.share-box').innerHTML = `<div class="share-tilt" id="shTilt"><img class="share-img" width="${SHARE_W}" height="${SHARE_H}" src="${url}" alt="Your result card: ${rank[1]}, ${right} of ${QUIZ.length} correct"></div>
+    <div class="row"><button class="key" id="shDl" type="button">DOWNLOAD IMAGE</button>${native ? '<button class="key" id="shNative" type="button">SHARE TO…</button>' : ''}<button class="key" id="shClose" type="button">CLOSE</button></div>`;
+  $('#shDl').onclick = () => { const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); osd('IMAGE SAVED'); };
+  if (native) $('#shNative').onclick = () => navigator.share({files: [file], title: 'Nexus Mods Year in Review 2026', text: shareText()}).catch(() => {});
+  $('#shClose').onclick = closeShare;
+  $('#shDl').focus();
+}
+/* The share card leans a few degrees towards the pointer, anywhere on the glass. Mouse only. */
+if (!reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  const MAX = 4;
+  $('#screen').addEventListener('pointermove', e => {
+    const el = $('#shTilt'); if (!el) return;
+    const r = $('#screen').getBoundingClientRect();
+    const x = Math.max(-.5, Math.min(.5, (e.clientX - r.left) / r.width - .5));
+    const y = Math.max(-.5, Math.min(.5, (e.clientY - r.top) / r.height - .5));
+    el.style.transform = `perspective(900px) rotateX(${(-y * 2 * MAX).toFixed(2)}deg) rotateY(${(x * 2 * MAX).toFixed(2)}deg) skewX(${(-x * 2).toFixed(2)}deg)`;
+  });
+  $('#screen').addEventListener('pointerleave', () => { const el = $('#shTilt'); if (el) el.style.transform = ''; });
+}
 function choose(i, k) {
   if (answers[i]) return;
   const A = score(i, k), Q = QUIZ[i];
@@ -616,6 +913,22 @@ function choose(i, k) {
   setTimeout(() => { if (S[idx].kind === 'question' && S[idx].i === i) next(); }, reduce ? 400 : 1100);
 }
 function restart() { answers = []; dealt = []; dealing = false; hud(); go(0); }
+
+/* Prototype shortcut: the monitor logo fills in the answers and jumps to the results.
+   Each click moves to the next rank. */
+const SKIP_ORDER = [0, 5, 2, 7, 4, 8, 1, 6, 3], SKIP_RIGHT = [1, 4, 6, 9];
+let skipStep = 0;
+function skipToResults() {
+  if (!on || dealing) return;
+  const hit = new Set(SKIP_ORDER.slice(0, SKIP_RIGHT[skipStep++ % SKIP_RIGHT.length]));
+  answers = QUIZ.map((Q, k) => {
+    const pick = hit.has(k) ? Q.a : Q.opts.findIndex((_, j) => j !== Q.a);
+    return {pick, res: hit.has(k) ? 'ok' : 'no'};
+  });
+  dealt = QUIZ.map((_, k) => k);
+  go(S.length - 1);
+}
+$('#skipBtn').onclick = skipToResults;
 
 /* ---------- Static + transitions ---------- */
 const cv = $('#static'), cx = cv.getContext('2d'), img = cx.createImageData(160, 120);
@@ -632,7 +945,7 @@ const chOf = s => s.i !== undefined ? QUIZ[s.i].lv : s.kind === 'results' ? 8 : 
 const CHEV_L = `<svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M8 1 2 6l6 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
 const CHEV_R = `<svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M2 1l6 5-6 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
 function render() {
-  const s = S[idx]; $('#menu') && $('#menu').remove();
+  const s = S[idx]; $('#menu') && $('#menu').remove(); $('#share') && $('#share').remove();
   $('#content').classList.toggle('is-title', s.kind === 'title');
   $('#content').classList.toggle('is-question', s.kind === 'question');
   $('#content').classList.toggle('is-results', s.kind === 'results');
@@ -643,8 +956,8 @@ function render() {
   $('#stage').innerHTML = R[s.kind](s); $('#stage').scrollTop = 0; INIT[s.kind] && INIT[s.kind](s);
   const Q = s.i !== undefined ? QUIZ[s.i] : null;
   if (!Q) {
-    $('#ch').textContent = s.kind === 'results' ? 'RESULTS' : '';
-    $('#qprog').innerHTML = s.kind === 'results' ? `QUESTION ${QUIZ.length}/${QUIZ.length} <i class="prog" aria-hidden="true"><b style="width:100%"></b></i>` : '';
+    $('#ch').textContent = '';
+    $('#qprog').innerHTML = '';
   } else {
     $('#ch').textContent = Q.boss ? 'FINAL BOSS' : `LEVEL ${LEVELS[Q.lv]} · ${Q.name.toUpperCase()}`;
     const n = s.i + 1;
@@ -757,6 +1070,7 @@ document.addEventListener('keydown', ev => {
   kpos = ev.key === KONAMI[kpos] ? kpos + 1 : (ev.key === KONAMI[0] ? 1 : 0);
   if (kpos === KONAMI.length) { kpos = 0; osd('CHEAT ACCEPTED'); return; }
   const menu = $('#menu'); if (menu) { ev.preventDefault(); menu.onkey(ev); return; }
+  if ($('#share')) { if (ev.key === 'Escape') { ev.preventDefault(); closeShare(); } return; }
   if (!on) return;
   const s = S[idx], k = ev.key.toLowerCase();
   if (s.kind === 'question' && !answers[s.i] && '1234abcd'.includes(k) && k.length === 1) { const n = '1234'.includes(k) ? +k - 1 : 'abcd'.indexOf(k); choose(s.i, n); return; }
