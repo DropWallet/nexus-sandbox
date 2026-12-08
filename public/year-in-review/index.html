@@ -395,9 +395,11 @@ html:has(#led.off) .spill{opacity:0}
   .opts{grid-template-columns:1fr}
   .rv-grid,.cmp-grid{grid-template-columns:1fr}
   .rv-grid{gap:4.5cqh}
-  .yearbars{height:30cqh}
+  .yearbars{height:23cqh}
   .unit{white-space:normal}
-  .big{font-size:14cqh}
+  .big{font-size:12cqh}
+  .verdict{font-size:2.3cqh;gap:1.3cqh;padding:1.5cqh 2cqh}
+  .verdict svg{width:3.1cqh;height:3.1cqh}
   .hand{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2cqh;padding-inline:9cqh}
   .res{gap:2cqh}
   .res-main{gap:2cqh}
@@ -571,7 +573,7 @@ const QUIZ = [
   {name:'Creators', lv:3, part:'1/2', q:'How many modders hit Publish for the very first time in 2026?', ctx:'Every creator starts somewhere.',
    opts:['46,900','27,600','61,900','14,300'], a:0,
    reveal:{value:46918, f:'K', unit:'FIRST-TIME CREATORS', line:'Welcome to the club. Your first endorsement is out there somewhere.', gfx:{type:'squares', on:94, total:100, cols:20, legend:['1 brick = 500 creators','']}},
-   cmp:{h:'A new creator about every 11 minutes', vs:{prev:25836, cur:46918, f:'K'}, an:{big:'', em:'', text:'That\u2019s an army bigger than anything Calradia has ever seen.'}}},
+   cmp:{h:'A new creator about every 11 minutes', vs:{prev:25836, cur:46918, f:'K'}, an:{big:'', em:'nearly nine times', text:'That\u2019s enough people to fill the Royal Albert Hall nearly nine times.'}}},
   {name:'Creators', lv:3, part:'2/2', q:'How many live collections did the community create in 2026?', ctx:'Curated loadouts, ready to install.',
    opts:['2,150','3,410','6,526','8,820'], a:2,
    reveal:{value:6526, f:'int', unit:'LIVE COLLECTIONS', line:'Proof there\u2019s no wrong way to play. Thomas the Tank Engine dragons included.', gfx:{type:'squares', on:33, total:40, cols:10, legend:['1 crate = 200 collections','']}},
@@ -961,7 +963,7 @@ function render() {
   } else {
     $('#ch').textContent = Q.boss ? 'FINAL BOSS' : `LEVEL ${LEVELS[Q.lv]} · ${Q.name.toUpperCase()}`;
     const n = s.i + 1;
-    $('#qprog').innerHTML = `QUESTION ${n}/${QUIZ.length} <i class="prog" aria-hidden="true"><b style="width:${Math.round(n / QUIZ.length * 100)}%"></b></i>`;
+    $('#qprog').innerHTML = `QUESTION ${n}/${QUIZ.length} <i class="prog" aria-hidden="true"><b style="width:calc((100% - 4px) * ${n / QUIZ.length})"></b></i>`;
   }
   hud();
   const nav = s.kind === 'reveal' || s.kind === 'compare';
